@@ -1,18 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-50: #f5f3ff;
-  --color-brand-100: #ede9fe;
-  --color-brand-500: #8b5cf6;
-  --color-brand-600: #7c3aed;
-  --color-brand-700: #6d28d9;
-  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", sans-serif;
+  --color-ink: #1f3a47;
+  --color-ink-deep: #13242c;
+  --color-ink-soft: #2a4552;
+  --color-gold: #e2aa3a;
+  --color-gold-dark: #d29a28;
+  --color-paper: #eff0f2;
+  --font-sans: Barlow, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Barlow Condensed", Barlow, ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
   font-family: var(--font-sans);
-  color: #172033;
+  color: #1a2630;
   background: #ffffff;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -27,6 +28,7 @@
 html {
   min-width: 320px;
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem; /* keeps anchored sections clear of the sticky navbar */
 }
 
 body {
