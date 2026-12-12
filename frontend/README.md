@@ -1,16 +1,27 @@
-# React + Vite
+# AutoLog frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + Vite + Tailwind CSS + React Router.
 
-Currently, two official plugins are available:
+## Run
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. Start the backend first (`backend/`, port 8000, PostgreSQL running).
+2. In this folder:
 
-## React Compiler
+```bash
+npm install
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Open http://localhost:5173
 
-## Expanding the ESLint configuration
+Vite proxies `/api` to `http://localhost:8000` (see `vite.config.js`), so the
+login cookie is same-origin. To point at another server, create `.env` with
+`VITE_API_URL=https://your-api.example.com/api`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Demo accounts (created by the backend on first start)
+
+| Role   | Email           | Password    |
+| ------ | --------------- | ----------- |
+| Owner  | owner@demo.com  | Owner@1234  |
+| Garage | garage@demo.com | Garage@1234 |
+| Admin  | admin@demo.com  | Admin@1234  |
