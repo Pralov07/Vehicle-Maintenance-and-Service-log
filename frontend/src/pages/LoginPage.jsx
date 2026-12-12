@@ -1,34 +1,47 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import AuthCard from "../components/auth/AuthCard";
 import Input from "../components/ui/Input";
 import PasswordInput from "../components/ui/PasswordInput";
 import Button from "../components/ui/Button";
 import Alert from "../components/ui/Alert";
 import Tabs from "../components/ui/Tabs";
+import { useAuth } from "../context/AuthContext";
 
 const ROLES = [
   { value: "owner", label: "Owner" },
   { value: "garage", label: "Garage" },
+  { value: "admin", label: "Admin" },
 ];
 
 export default function LoginPage() {
+  const { login } = useAuth();
+  const location = useLocation();
+  const notice = location.state?.message; // e.g. "Registered successfully"
+
   const [role, setRole] = useState("owner");
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (e) =>
     setForm({ ...form, [e.target.name]: e.target.value });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.email || !form.password) {
       setError("Please enter your email and password.");
       return;
     }
     setError("");
-    // TODO: call your login API here
-    console.log("Login", { role, ...form });
+    setSubmitting(true);
+    try {
+      // On success the user is stored and GuestRoute redirects to /dashboard.
+      await login({ ...form, role });
+    } catch (err) {
+      setError(err.message);
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -46,6 +59,7 @@ export default function LoginPage() {
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
         <Tabs options={ROLES} value={role} onChange={setRole} />
+        <Alert type="success">{notice}</Alert>
         <Alert>{error}</Alert>
         <Input
           id="email"
@@ -69,7 +83,9 @@ export default function LoginPage() {
           value={form.password}
           onChange={handleChange}
         />
-        <Button type="submit">Sign in</Button>
+        <Button type="submit" disabled={submitting}>
+          {submitting ? "Signing in…" : "Sign in"}
+        </Button>
       </form>
     </AuthCard>
   );
