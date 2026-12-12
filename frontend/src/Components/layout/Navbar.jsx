@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import Container from "./Container";
 import Button from "../ui/Button";
+import { useAuth } from "../../context/AuthContext";
 
 export function Logo({ onClick }) {
   return (
@@ -30,6 +31,14 @@ const links = [
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    close();
+    await logout();
+    navigate("/");
+  };
 
   return (
     <header className="sticky top-0 z-40 bg-ink/95 backdrop-blur">
@@ -49,12 +58,25 @@ export default function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
-          <Button as={Link} to="/login" variant="ghost" className="min-h-10 px-5 text-sm">
-            Sign in
-          </Button>
-          <Button as={Link} to="/register" className="min-h-10 px-5 text-sm">
-            Create account
-          </Button>
+          {user ? (
+            <>
+              <Button as={Link} to="/dashboard" className="min-h-10 px-5 text-sm">
+                Dashboard
+              </Button>
+              <Button variant="ghost" onClick={handleLogout} className="min-h-10 px-5 text-sm">
+                Log out
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button as={Link} to="/login" variant="ghost" className="min-h-10 px-5 text-sm">
+                Sign in
+              </Button>
+              <Button as={Link} to="/register" className="min-h-10 px-5 text-sm">
+                Create account
+              </Button>
+            </>
+          )}
         </div>
 
         <button
@@ -84,12 +106,25 @@ export default function Navbar() {
               </Link>
             ))}
             <div className="mt-2 grid grid-cols-2 gap-3">
-              <Button as={Link} to="/login" onClick={close} variant="ghost">
-                Sign in
-              </Button>
-              <Button as={Link} to="/register" onClick={close}>
-                Create account
-              </Button>
+              {user ? (
+                <>
+                  <Button as={Link} to="/dashboard" onClick={close}>
+                    Dashboard
+                  </Button>
+                  <Button variant="ghost" onClick={handleLogout}>
+                    Log out
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button as={Link} to="/login" onClick={close} variant="ghost">
+                    Sign in
+                  </Button>
+                  <Button as={Link} to="/register" onClick={close}>
+                    Create account
+                  </Button>
+                </>
+              )}
             </div>
           </Container>
         </div>

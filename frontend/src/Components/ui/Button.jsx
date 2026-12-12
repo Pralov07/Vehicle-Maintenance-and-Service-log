@@ -1,9 +1,11 @@
 const variants = {
-  primary: "bg-brand-600 text-white hover:bg-brand-700",
-  outline: "border border-brand-600 text-brand-700 hover:bg-brand-50",
-  ghost: "text-slate-700 hover:bg-slate-100",
-  light: "bg-white text-brand-700 hover:bg-brand-50",
+  primary: "bg-gold text-ink-deep hover:bg-gold-dark",
+  dark: "bg-ink text-white hover:bg-ink-soft",
+  ghost: "border border-white/20 bg-white/5 text-white hover:bg-white/10",
+  outline: "border border-slate-300 text-ink hover:bg-slate-50",
+  light: "bg-white text-ink hover:bg-slate-100",
 };
+
 export default function Button({
   as: Component = "button",
   variant = "primary",
@@ -13,9 +15,7 @@ export default function Button({
 }) {
   return (
     <Component
-      className={`inline-flex min-h-11 items-center justify-center rounded-lg px-5
-text-base font-semibold transition-colors disabled:cursor-not-allowed
-disabled:opacity-60 ${variants[variant]} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 text-base font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]} ${className}`}
       {...props}
     >
       {children}

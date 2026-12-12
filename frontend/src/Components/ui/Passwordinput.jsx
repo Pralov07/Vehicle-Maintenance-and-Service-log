@@ -1,19 +1,26 @@
 import { useState } from "react";
-import Input from "./input";
+import Input from "./Input";
+
 export default function PasswordInput(props) {
   const [visible, setVisible] = useState(false);
   return (
-    <div className="flex flex-col gap-2">
-      <Input {...props} type={visible ? "text" : "password"} />
-      <label className="flex items-center gap-2 text-sm text-slate-600">
-        <input
-          type="checkbox"
-          checked={visible}
-          onChange={() => setVisible(!visible)}
-          className="h-4 w-4 accent-brand-600"
-        />
-        Show password
-      </label>
-    </div>
+    <Input
+      {...props}
+      type={visible ? "text" : "password"}
+      right={
+        <button
+          type="button"
+          onClick={() => setVisible(!visible)}
+          aria-label={visible ? "Hide password" : "Show password"}
+          className="grid h-8 w-8 place-items-center rounded-md text-slate-500 hover:bg-slate-100"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+            <circle cx="12" cy="12" r="3" />
+            {visible && <path d="M4 4l16 16" />}
+          </svg>
+        </button>
+      }
+    />
   );
 }
