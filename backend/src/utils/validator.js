@@ -56,9 +56,13 @@ export function validateRegister(body) {
     return "Name, email and password are required";
   }
   if (name.trim().length < 2) return "Name must be at least 2 characters";
+  if (name.trim().length > 100) return "Name must be at most 100 characters";
   if (!EMAIL_REGEX.test(email.trim())) return "Email is not valid";
   if (password.length < 8) return "Password must be at least 8 characters";
   if (password.length > 72) return "Password must be at most 72 characters"; // bcrypt limit
+  if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+    return "Password must contain at least one letter and one number";
+  }
   if (password !== confirmPassword) return "Passwords do not match";
   if (!ROLES.includes(role)) return "Account type must be owner, garage or admin";
   return null;
