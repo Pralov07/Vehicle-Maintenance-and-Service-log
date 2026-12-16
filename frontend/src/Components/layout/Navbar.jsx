@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import Container from "./Container";
 import Button from "../ui/Button";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../hooks/useAuth";
 
 export function Logo({ onClick }) {
   return (
@@ -22,11 +22,30 @@ export function Logo({ onClick }) {
   );
 }
 
-const links = [
+// Public menu (logged out)
+const PUBLIC_LINKS = [
   { label: "Features", to: "/#features" },
   { label: "How it works", to: "/#how-it-works" },
   { label: "Terms & Conditions", to: "/terms" },
 ];
+
+// Menu per role (logged in). Users only ever see links they are allowed to open.
+const ROLE_LINKS = {
+  owner: [
+    { label: "Dashboard", to: "/dashboard" },
+    { label: "My Garage", to: "/owner/vehicles" },
+    { label: "Service Log", to: "/owner/logs" },
+  ],
+  garage: [
+    { label: "Dashboard", to: "/dashboard" },
+    { label: "Job Board", to: "/garage/jobs" },
+  ],
+  admin: [
+    { label: "Dashboard", to: "/dashboard" },
+    { label: "Users", to: "/admin/users" },
+    { label: "Categories", to: "/admin/categories" },
+  ],
+};
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -34,11 +53,16 @@ export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
+  const links = user ? ROLE_LINKS[user.role] ?? [] : PUBLIC_LINKS;
+
   const handleLogout = async () => {
     close();
     await logout();
     navigate("/");
   };
+
+  const linkClass = ({ isActive }) =>
+    `text-sm font-medium transition-colors hover:text-white ${isActive ? "text-gold" : "text-slate-300"}`;
 
   return (
     <header className="sticky top-0 z-40 bg-ink/95 backdrop-blur">
@@ -47,11 +71,7 @@ export default function Navbar() {
 
         <nav className="hidden items-center gap-7 lg:flex">
           {links.map((l) => (
-            <NavLink
-              key={l.to}
-              to={l.to}
-              className="text-sm font-medium text-slate-300 transition-colors hover:text-white"
-            >
+            <NavLink key={l.to} to={l.to} className={user ? linkClass : "text-sm font-medium text-slate-300 transition-colors hover:text-white"}>
               {l.label}
             </NavLink>
           ))}
@@ -60,9 +80,10 @@ export default function Navbar() {
         <div className="hidden items-center gap-3 md:flex">
           {user ? (
             <>
-              <Button as={Link} to="/dashboard" className="min-h-10 px-5 text-sm">
-                Dashboard
-              </Button>
+              <span className="text-right text-xs leading-tight text-slate-300">
+                <span className="block text-sm font-bold text-white">{user.name.split(" ")[0]}</span>
+                <span className="capitalize">{user.role}</span>
+              </span>
               <Button variant="ghost" onClick={handleLogout} className="min-h-10 px-5 text-sm">
                 Log out
               </Button>
@@ -107,14 +128,9 @@ export default function Navbar() {
             ))}
             <div className="mt-2 grid grid-cols-2 gap-3">
               {user ? (
-                <>
-                  <Button as={Link} to="/dashboard" onClick={close}>
-                    Dashboard
-                  </Button>
-                  <Button variant="ghost" onClick={handleLogout}>
-                    Log out
-                  </Button>
-                </>
+                <Button variant="ghost" onClick={handleLogout} className="col-span-2">
+                  Log out ({user.name.split(" ")[0]})
+                </Button>
               ) : (
                 <>
                   <Button as={Link} to="/login" onClick={close} variant="ghost">

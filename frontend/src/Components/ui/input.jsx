@@ -2,6 +2,7 @@ export default function Input({
   label,
   id,
   error,
+  hint,
   labelAction,
   right,
   className = "",
@@ -25,12 +26,14 @@ export default function Input({
           {...props}
         />
         {right && (
-          <div className="absolute inset-y-0 right-0 flex items-center pr-2">
-            {right}
-          </div>
+          <div className="absolute inset-y-0 right-0 flex items-center pr-2">{right}</div>
         )}
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error ? (
+        <p className="text-sm text-red-600">{error}</p>
+      ) : (
+        hint && <p className="text-xs text-slate-500">{hint}</p>
+      )}
     </div>
   );
 }
