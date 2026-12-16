@@ -1,47 +1,54 @@
-import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 import Layout from "./components/layout/Layout";
+import ProtectedRoute from "./routes/ProtectedRoute";
+import GuestRoute from "./routes/GuestRoute";
+import RoleRoute from "./routes/RoleRoute";
+
 import LandingPage from "./pages/LandingPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import TermsPage from "./pages/TermsPage";
 import DashboardPage from "./pages/DashboardPage";
 import NotFoundPage from "./pages/NotFoundPage";
-import { useAuth } from "./context/AuthContext";
 
-function Loading() {
-  return (
-    <div className="grid min-h-screen place-items-center bg-ink text-slate-300">
-      Loading…
-    </div>
-  );
-}
-
-// Only logged-in users may see the page; others are sent to /login.
-function ProtectedRoute({ children }) {
-  const { user, loading } = useAuth();
-  const location = useLocation();
-  if (loading) return <Loading />;
-  if (!user) return <Navigate to="/login" replace state={{ from: location }} />;
-  return children;
-}
-
-// Login / register are hidden from users who are already signed in.
-function GuestRoute({ children }) {
-  const { user, loading } = useAuth();
-  if (loading) return <Loading />;
-  if (user) return <Navigate to="/dashboard" replace />;
-  return children;
-}
+import VehiclesPage from "./pages/owner/VehiclesPage";
+import ServiceLogsPage from "./pages/owner/ServiceLogsPage";
+import JobsPage from "./pages/garage/JobsPage";
+import UsersPage from "./pages/admin/UsersPage";
+import CategoriesPage from "./pages/admin/CategoriesPage";
 
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
+        {/* Public */}
         <Route index element={<LandingPage />} />
-        <Route path="login" element={<GuestRoute><LoginPage /></GuestRoute>} />
-        <Route path="register" element={<GuestRoute><RegisterPage /></GuestRoute>} />
-        <Route path="dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
         <Route path="terms" element={<TermsPage />} />
+
+        {/* Guests only (logged-in users are sent to the dashboard) */}
+        <Route element={<GuestRoute />}>
+          <Route path="login" element={<LoginPage />} />
+          <Route path="register" element={<RegisterPage />} />
+        </Route>
+
+        {/* Any logged-in user */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="dashboard" element={<DashboardPage />} />
+
+          {/* RBAC: each group is limited to one role */}
+          <Route element={<RoleRoute roles={["owner"]} />}>
+            <Route path="owner/vehicles" element={<VehiclesPage />} />
+            <Route path="owner/logs" element={<ServiceLogsPage />} />
+          </Route>
+          <Route element={<RoleRoute roles={["garage"]} />}>
+            <Route path="garage/jobs" element={<JobsPage />} />
+          </Route>
+          <Route element={<RoleRoute roles={["admin"]} />}>
+            <Route path="admin/users" element={<UsersPage />} />
+            <Route path="admin/categories" element={<CategoriesPage />} />
+          </Route>
+        </Route>
+
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
