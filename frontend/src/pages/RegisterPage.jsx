@@ -6,7 +6,8 @@ import PasswordInput from "../components/ui/PasswordInput";
 import Button from "../components/ui/Button";
 import Alert from "../components/ui/Alert";
 import Tabs from "../components/ui/Tabs";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../hooks/useAuth";
+import { validateRegister } from "../utils/validators";
 
 const ROLES = [
   { value: "owner", label: "Owner" },
@@ -60,23 +61,14 @@ export default function RegisterPage() {
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const handleChange = (e) =>
+  const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
-
-  // Same rules as the backend validator (password: 8 to 72 characters)
-  const validate = () => {
-    const e = {};
-    if (form.name.trim().length < 2) e.name = "Name must be at least 2 characters.";
-    if (!/^\S+@\S+\.\S+$/.test(form.email)) e.email = "Enter a valid email.";
-    if (form.password.length < 8) e.password = "Use at least 8 characters.";
-    if (form.confirm !== form.password) e.confirm = "Passwords do not match.";
-    if (!accepted) e.terms = "You must accept the Terms & Conditions to continue.";
-    return e;
+    setErrors({ ...errors, [e.target.name]: undefined });
   };
 
   const handleSubmit = async (ev) => {
     ev.preventDefault();
-    const e = validate();
+    const e = validateRegister({ ...form, role, accepted });
     setErrors(e);
     setServerError("");
     if (Object.keys(e).length) return;
@@ -84,8 +76,8 @@ export default function RegisterPage() {
     setSubmitting(true);
     try {
       const data = await register({
-        name: form.name,
-        email: form.email,
+        name: form.name.trim(),
+        email: form.email.trim(),
         password: form.password,
         confirmPassword: form.confirm,
         role,
@@ -132,6 +124,7 @@ export default function RegisterPage() {
             placeholder="e.g. Himal Auto Works"
             value={form.shopName}
             onChange={handleChange}
+            error={errors.shopName}
           />
         )}
         <Input
@@ -149,6 +142,8 @@ export default function RegisterPage() {
           name="password"
           label="Password"
           placeholder="At least 8 characters"
+          hint="Use 8 or more characters with a letter and a number."
+          autoComplete="new-password"
           value={form.password}
           onChange={handleChange}
           error={errors.password}
@@ -164,7 +159,10 @@ export default function RegisterPage() {
         />
         <TermsCheckbox
           checked={accepted}
-          onChange={(e) => setAccepted(e.target.checked)}
+          onChange={(e) => {
+            setAccepted(e.target.checked);
+            setErrors({ ...errors, terms: undefined });
+          }}
           error={errors.terms}
         />
         <Button type="submit" disabled={submitting}>
