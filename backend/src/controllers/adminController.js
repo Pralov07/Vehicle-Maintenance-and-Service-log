@@ -6,6 +6,7 @@ import {
   createCategory,
   renameCategory,
   deleteCategory,
+  categoryNameExists,
 } from "../models/categoryModel.js";
 import {
   listExportRecords,
@@ -73,7 +74,9 @@ export async function listCategories(req, res) {
 export async function addCategory(req, res) {
   const error = validateCategoryName(req.body?.name);
   if (error) throw new AppError(error, 400);
-  const category = await createCategory(req.body.name.trim());
+  const name = req.body.name.trim();
+  if (await categoryNameExists(name)) throw new AppError("Category already exists", 409);
+  const category = await createCategory(name);
   res.status(201).json({ message: "Category added", category });
 }
 
@@ -81,7 +84,10 @@ export async function addCategory(req, res) {
 export async function editCategory(req, res) {
   const error = validateCategoryName(req.body?.name);
   if (error) throw new AppError(error, 400);
-  const category = await renameCategory(parseId(req.params.id), req.body.name.trim());
+  const id = parseId(req.params.id);
+  const name = req.body.name.trim();
+  if (await categoryNameExists(name, id)) throw new AppError("Category already exists", 409);
+  const category = await renameCategory(id, name);
   if (!category) throw new AppError("Category not found", 404);
   res.json({ message: "Category renamed", category });
 }

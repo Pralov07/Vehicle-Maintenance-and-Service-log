@@ -41,3 +41,13 @@ export async function deleteCategory(id) {
   const result = await pool.query("DELETE FROM service_categories WHERE id = $1", [id]);
   return result.rowCount > 0;
 }
+
+// Case-insensitive duplicate check ("Brakes" and "brakes" count as the same name).
+// exceptId lets a category keep its own name when it is renamed.
+export async function categoryNameExists(name, exceptId = null) {
+  const result = await pool.query(
+    "SELECT 1 FROM service_categories WHERE LOWER(name) = LOWER($1) AND id <> COALESCE($2, 0)",
+    [name, exceptId],
+  );
+  return result.rowCount > 0;
+}
