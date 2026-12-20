@@ -5,14 +5,8 @@ import Input from "../components/ui/Input";
 import PasswordInput from "../components/ui/PasswordInput";
 import Button from "../components/ui/Button";
 import Alert from "../components/ui/Alert";
-import Tabs from "../components/ui/Tabs";
 import { useAuth } from "../hooks/useAuth";
 import { validateRegister } from "../utils/validators";
-
-const ROLES = [
-  { value: "owner", label: "Owner" },
-  { value: "garage", label: "Garage" },
-];
 
 // Terms checkbox lives here so no extra file is needed.
 function TermsCheckbox({ checked, onChange, error }) {
@@ -48,13 +42,11 @@ export default function RegisterPage() {
   const { register } = useAuth();
   const navigate = useNavigate();
 
-  const [role, setRole] = useState("owner");
   const [form, setForm] = useState({
     name: "",
     email: "",
     password: "",
     confirm: "",
-    shopName: "",
   });
   const [accepted, setAccepted] = useState(false);
   const [errors, setErrors] = useState({});
@@ -68,7 +60,7 @@ export default function RegisterPage() {
 
   const handleSubmit = async (ev) => {
     ev.preventDefault();
-    const e = validateRegister({ ...form, role, accepted });
+    const e = validateRegister({ ...form, accepted });
     setErrors(e);
     setServerError("");
     if (Object.keys(e).length) return;
@@ -80,10 +72,8 @@ export default function RegisterPage() {
         email: form.email.trim(),
         password: form.password,
         confirmPassword: form.confirm,
-        role,
-        ...(role === "garage" && form.shopName.trim() ? { shopName: form.shopName } : {}),
       });
-      // Send the user to sign in; the message tells garages about admin approval.
+      // Send the user to the sign-in page with a success message.
       navigate("/login", { state: { message: data.message } });
     } catch (err) {
       setServerError(err.message);
@@ -94,7 +84,7 @@ export default function RegisterPage() {
   return (
     <AuthCard
       title="Create your account"
-      subtitle="Choose the account type that fits you."
+      subtitle="Sign up as a vehicle owner. Garages and admins use the logins they were given."
       footer={
         <>
           Already registered?{" "}
@@ -105,7 +95,6 @@ export default function RegisterPage() {
       }
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
-        <Tabs options={ROLES} value={role} onChange={setRole} />
         <Alert>{serverError}</Alert>
         <Input
           id="name"
@@ -116,17 +105,6 @@ export default function RegisterPage() {
           onChange={handleChange}
           error={errors.name}
         />
-        {role === "garage" && (
-          <Input
-            id="shopName"
-            name="shopName"
-            label="Garage / shop name"
-            placeholder="e.g. Himal Auto Works"
-            value={form.shopName}
-            onChange={handleChange}
-            error={errors.shopName}
-          />
-        )}
         <Input
           id="email"
           name="email"

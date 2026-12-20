@@ -41,14 +41,10 @@ export function validateLogin({ email, password }) {
   return errors;
 }
 
-export function validateRegister({ name, email, password, confirm, shopName, role, accepted }) {
+export function validateRegister({ name, email, password, confirm, accepted }) {
   const errors = {};
   if (blank(name) || name.trim().length < 2) errors.name = "Name must be at least 2 characters";
   else if (name.trim().length > 100) errors.name = "Name must be at most 100 characters";
-
-  if (role === "garage" && shopName && shopName.trim().length > 120) {
-    errors.shopName = "Shop name must be at most 120 characters";
-  }
 
   const emailError = validateEmail(email);
   if (emailError) errors.email = emailError;
@@ -132,4 +128,36 @@ export function validateCategory({ name }) {
   if (blank(name)) errors.name = "Category name is required";
   else if (name.trim().length > 50) errors.name = "Category name must be at most 50 characters";
   return errors;
+}
+
+// ---------- REMINDERS ----------
+export function validateReminder({ vehicleId, task, dueDate, dueMileage }) {
+  const errors = {};
+  if (blank(vehicleId)) errors.vehicleId = "Choose a vehicle";
+  if (blank(task)) errors.task = "Task is required";
+  else if (task.trim().length > 150) errors.task = "Task must be at most 150 characters";
+
+  if (blank(dueDate) && blank(dueMileage)) {
+    errors.dueDate = "Give a due date or a due mileage";
+  } else if (!blank(dueDate) && !DATE_REGEX.test(dueDate)) {
+    errors.dueDate = "Enter a valid date";
+  }
+  const mileageError = numberError(dueMileage, "Due mileage", { integer: true });
+  if (mileageError) errors.dueMileage = mileageError;
+  return errors;
+}
+
+export function validateReminderDone({ cost, mileage }) {
+  const errors = {};
+  const costError = numberError(cost, "Cost");
+  if (costError) errors.cost = costError;
+  const mileageError = numberError(mileage, "Mileage", { integer: true });
+  if (mileageError) errors.mileage = mileageError;
+  return errors;
+}
+
+// ---------- EXPORT ----------
+export function validateExportRange({ from, to }) {
+  if (from && to && from > to) return "'From' date cannot be after the 'To' date";
+  return null;
 }

@@ -5,21 +5,13 @@ import Input from "../components/ui/Input";
 import PasswordInput from "../components/ui/PasswordInput";
 import Button from "../components/ui/Button";
 import Alert from "../components/ui/Alert";
-import Tabs from "../components/ui/Tabs";
 import { useAuth } from "../hooks/useAuth";
 import { validateLogin } from "../utils/validators";
-
-const ROLES = [
-  { value: "owner", label: "Owner" },
-  { value: "garage", label: "Garage" },
-  { value: "admin", label: "Admin" },
-];
 
 export default function LoginPage() {
   const { login } = useAuth();
   const notice = useLocation().state?.message; // e.g. "Registered successfully"
 
-  const [role, setRole] = useState("owner");
   const [form, setForm] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
@@ -39,8 +31,9 @@ export default function LoginPage() {
 
     setSubmitting(true);
     try {
-      // On success the user is stored and GuestRoute redirects to /dashboard.
-      await login({ email: form.email.trim(), password: form.password, role });
+      // The backend finds the role (owner, garage or admin) from the account.
+      // On success the user is stored and GuestRoute redirects to the right dashboard.
+      await login({ email: form.email.trim(), password: form.password });
     } catch (err) {
       setServerError(err.message);
       setSubmitting(false);
@@ -50,7 +43,7 @@ export default function LoginPage() {
   return (
     <AuthCard
       title="Welcome back"
-      subtitle="Choose your account type to sign in."
+      subtitle="Sign in to continue."
       footer={
         <>
           New here?{" "}
@@ -61,7 +54,6 @@ export default function LoginPage() {
       }
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
-        <Tabs options={ROLES} value={role} onChange={setRole} />
         <Alert type="success">{notice}</Alert>
         <Alert>{serverError}</Alert>
         <Input
