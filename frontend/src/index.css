@@ -40,3 +40,10 @@ body {
 #root {
   min-height: 100vh;
 }
+
+/* Printing (Export & Print page): white paper, no site chrome */
+@media print {
+  body {
+    background: #ffffff;
+  }
+}
