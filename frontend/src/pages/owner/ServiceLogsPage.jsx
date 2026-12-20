@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import Page from "../../components/layout/Page";
+import { Link } from "react-router-dom";
 import Alert from "../../components/ui/Alert";
 import Button from "../../components/ui/Button";
 import Input from "../../components/ui/Input";
@@ -7,54 +7,60 @@ import Select from "../../components/ui/Select";
 import Modal from "../../components/ui/Modal";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import LogForm from "../../components/logs/LogForm";
+import LogTable from "../../components/logs/LogTable";
+import { useOwner } from "../../hooks/useOwner";
 import { useDebounce } from "../../hooks/useDebounce";
-import { createLog, deleteLog, getCategories, getLogs, getVehicles, updateLog } from "../../api/owner";
-import { formatDate, formatMoney } from "../../utils/format";
+import { createLog, deleteLog, getCategories, getLogs, updateLog } from "../../api/owner";
+import { formatNumber } from "../../utils/format";
 
-// OWNER: CRUD for service log entries, with search + filters
+const EMPTY_FILTERS = { q: "", categoryId: "" };
+
+// OWNER tab 2: service entries of the active vehicle (CRUD) + search across all vehicles
 export default function ServiceLogsPage() {
-  const [logs, setLogs] = useState([]);
-  const [total, setTotal] = useState(0);
-  const [vehicles, setVehicles] = useState([]);
+  const { vehicles, active, loading: vehiclesLoading } = useOwner();
+
   const [categories, setCategories] = useState([]);
-  const [filters, setFilters] = useState({ vehicleId: "", categoryId: "", q: "" });
+  const [entries, setEntries] = useState({ logs: [], total: 0 }); // active vehicle
+  const [results, setResults] = useState({ logs: [], total: 0 }); // search results
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [reloadKey, setReloadKey] = useState(0);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
 
   const q = useDebounce(filters.q);
+  const activeId = active?.id;
+  const reload = () => setReloadKey((k) => k + 1);
 
-  // Dropdown data (once)
   useEffect(() => {
-    Promise.all([getVehicles(), getCategories()])
-      .then(([v, c]) => {
-        setVehicles(v.vehicles);
-        setCategories(c.categories);
-      })
+    getCategories()
+      .then((d) => setCategories(d.categories))
       .catch((err) => setError(err.message));
   }, []);
 
-  // READ (again whenever a filter changes or an entry is saved/deleted)
+  // READ: entries of the active vehicle
   useEffect(() => {
+    if (!activeId) return;
     let ignore = false;
-    getLogs({ vehicleId: filters.vehicleId, categoryId: filters.categoryId, q: q.trim() })
-      .then((data) => {
-        if (ignore) return;
-        setLogs(data.logs);
-        setTotal(data.total);
-        setError("");
-      })
-      .catch((err) => !ignore && setError(err.message))
-      .finally(() => !ignore && setLoading(false));
+    getLogs({ vehicleId: activeId })
+      .then((d) => !ignore && setEntries({ logs: d.logs, total: d.total }))
+      .catch((err) => !ignore && setError(err.message));
     return () => {
       ignore = true;
     };
-  }, [filters.vehicleId, filters.categoryId, q, reloadKey]);
+  }, [activeId, reloadKey]);
 
-  const handleFilter = (e) => setFilters({ ...filters, [e.target.name]: e.target.value });
+  // READ: search & filter across every vehicle
+  useEffect(() => {
+    let ignore = false;
+    getLogs({ q: q.trim(), categoryId: filters.categoryId })
+      .then((d) => !ignore && setResults({ logs: d.logs, total: d.total }))
+      .catch((err) => !ignore && setError(err.message));
+    return () => {
+      ignore = true;
+    };
+  }, [q, filters.categoryId, reloadKey]);
 
   // CREATE or UPDATE
   async function handleSave(form) {
@@ -62,7 +68,7 @@ export default function ServiceLogsPage() {
     else await createLog(form);
     setNotice(editing.id ? "Service entry updated" : "Service entry added");
     setEditing(null);
-    setReloadKey((k) => k + 1);
+    reload();
   }
 
   // DELETE
@@ -70,84 +76,91 @@ export default function ServiceLogsPage() {
     await deleteLog(deleting.id);
     setDeleting(null);
     setNotice("Service entry deleted");
-    setReloadKey((k) => k + 1);
+    reload();
+  }
+
+  const filtered = filters.q || filters.categoryId;
+
+  if (!vehiclesLoading && vehicles.length === 0) {
+    return (
+      <div className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center">
+        <p className="font-display text-3xl font-bold text-ink-deep">No vehicles yet</p>
+        <p className="mt-1 text-sm text-slate-600">Add a vehicle in My Garage before logging a service.</p>
+        <Button as={Link} to="/owner/garage" className="mt-4 min-h-10 px-5 text-sm">
+          Go to My Garage
+        </Button>
+      </div>
+    );
   }
 
   return (
-    <Page
-      eyebrow="Owner"
-      title="Service Log"
-      subtitle={`${logs.length} ${logs.length === 1 ? "entry" : "entries"} · Total ${formatMoney(total)}`}
-      action={
-        <Button onClick={() => { setNotice(""); setEditing({}); }} disabled={vehicles.length === 0}>
-          + Add entry
-        </Button>
-      }
-    >
-      <div className="flex flex-col gap-4">
-        <Alert>{error}</Alert>
-        <Alert type="success">{notice}</Alert>
-        {vehicles.length === 0 && !loading && (
-          <Alert>Add a vehicle in My Garage before logging a service.</Alert>
-        )}
+    <div className="flex flex-col gap-8">
+      <Alert>{error}</Alert>
+      <Alert type="success">{notice}</Alert>
 
-        <div className="grid gap-3 rounded-2xl bg-white p-4 shadow-sm sm:grid-cols-3">
-          <Input id="q" name="q" label="Search" placeholder="brakes, oil…" value={filters.q} onChange={handleFilter} />
-          <Select id="fVehicle" name="vehicleId" label="Vehicle" value={filters.vehicleId} onChange={handleFilter}>
-            <option value="">All vehicles</option>
-            {vehicles.map((v) => (
-              <option key={v.id} value={v.id}>{v.make} {v.model}</option>
-            ))}
-          </Select>
-          <Select id="fCategory" name="categoryId" label="Category" value={filters.categoryId} onChange={handleFilter}>
-            <option value="">All categories</option>
+      <section>
+        <h2 className="font-display text-3xl font-bold text-ink-deep">Service Log</h2>
+        {active && (
+          <p className="text-xs text-slate-500">
+            Active vehicle: {active.year} {active.make} {active.model} ({active.license_plate})
+          </p>
+        )}
+        <Button
+          className="mt-3 min-h-10 px-5 text-sm"
+          disabled={!active}
+          onClick={() => { setNotice(""); setEditing({ vehicle_id: active.id }); }}
+        >
+          Add service entry
+        </Button>
+        <h3 className="mt-4 font-display text-2xl font-bold text-ink-deep">
+          {entries.logs.length} {entries.logs.length === 1 ? "entry" : "entries"} · Total {formatNumber(entries.total)}
+        </h3>
+        <div className="mt-2">
+          <LogTable
+            logs={entries.logs}
+            onEdit={(l) => { setNotice(""); setEditing(l); }}
+            onDelete={setDeleting}
+            emptyText="No entries for this vehicle yet."
+          />
+        </div>
+      </section>
+
+      <section>
+        <h2 className="font-display text-3xl font-bold text-ink-deep">Search &amp; Filter</h2>
+        <p className="text-xs text-slate-500">Search by keyword, tag or note and filter by category.</p>
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+          <Input
+            id="q"
+            name="q"
+            aria-label="Search"
+            label=""
+            placeholder="Search, e.g. Brakes or Mobil 1"
+            value={filters.q}
+            onChange={(e) => setFilters({ ...filters, q: e.target.value })}
+          />
+          <Select
+            id="categoryId"
+            name="categoryId"
+            aria-label="Category"
+            value={filters.categoryId}
+            onChange={(e) => setFilters({ ...filters, categoryId: e.target.value })}
+          >
+            <option value="">All</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
           </Select>
+          <Button variant="outline" className="min-h-11 px-5 text-sm" onClick={() => setFilters(EMPTY_FILTERS)} disabled={!filtered}>
+            Clear filters
+          </Button>
         </div>
-
-        <div className="overflow-x-auto rounded-2xl bg-white shadow-sm">
-          <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
-              <tr>
-                <th className="px-4 py-3">Date</th>
-                <th className="px-4 py-3">Task</th>
-                <th className="px-4 py-3">Vehicle</th>
-                <th className="px-4 py-3">Category</th>
-                <th className="px-4 py-3 text-right">Cost</th>
-                <th className="px-4 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr><td colSpan={6} className="px-4 py-8 text-center text-slate-500">Loading…</td></tr>
-              ) : logs.length === 0 ? (
-                <tr><td colSpan={6} className="px-4 py-8 text-center text-slate-500">No service entries found.</td></tr>
-              ) : (
-                logs.map((l) => (
-                  <tr key={l.id} className="border-b border-slate-100 last:border-0">
-                    <td className="px-4 py-3 whitespace-nowrap">{formatDate(l.service_date)}</td>
-                    <td className="px-4 py-3 font-bold text-ink-deep">
-                      {l.task}
-                      {l.garage_id && (
-                        <span className="ml-2 rounded-full border border-ink px-2 py-0.5 text-[10px] font-bold text-ink">Verified garage</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3">{l.make} {l.model}<br /><span className="text-xs text-slate-500">{l.license_plate}</span></td>
-                    <td className="px-4 py-3">{l.category ?? "-"}</td>
-                    <td className="px-4 py-3 text-right font-bold">{formatMoney(l.cost)}</td>
-                    <td className="px-4 py-3 text-right whitespace-nowrap">
-                      <button className="mr-3 font-bold text-ink hover:underline" onClick={() => { setNotice(""); setEditing(l); }}>Edit</button>
-                      <button className="font-bold text-red-700 hover:underline" onClick={() => setDeleting(l)}>Delete</button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+        <h3 className="mt-4 font-display text-2xl font-bold text-ink-deep">
+          {results.logs.length} {results.logs.length === 1 ? "result" : "results"} · Total {formatNumber(results.total)}
+        </h3>
+        <div className="mt-2">
+          <LogTable logs={results.logs} showVehicle emptyText="No entries match your search." />
         </div>
-      </div>
+      </section>
 
       {editing && (
         <Modal title={editing.id ? "Edit service entry" : "Add service entry"} onClose={() => setEditing(null)}>
@@ -164,6 +177,6 @@ export default function ServiceLogsPage() {
           onCancel={() => setDeleting(null)}
         />
       )}
-    </Page>
+    </div>
   );
 }
