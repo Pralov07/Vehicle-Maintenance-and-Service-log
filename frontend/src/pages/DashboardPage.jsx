@@ -1,16 +1,14 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import Page from "../components/layout/Page";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import { useAuth } from "../hooks/useAuth";
-import { getOwnerDashboard } from "../api/owner";
 import { getGarageStats } from "../api/garage";
 import { getPlatformStats } from "../api/admin";
 import { capitalize, formatDateTime, formatMoney } from "../utils/format";
 
 const ROLE_INFO = {
-  owner: "Track every service, invoice and expense for your vehicles in one history.",
   garage: "Log jobs for customer vehicles and move them from check-in to pickup.",
   admin: "Approve garages, manage users and keep the shared records accurate.",
 };
@@ -23,19 +21,6 @@ const STATUS_STYLE = {
 
 // Each role sees its own numbers and shortcuts (RBAC in the UI)
 const ROLE_CONFIG = {
-  owner: {
-    load: getOwnerDashboard,
-    stats: (d) => [
-      ["Total spent", formatMoney(d.total_spent)],
-      ["This month", formatMoney(d.this_month)],
-      ["Service entries", d.entries],
-      ["Vehicles", d.perVehicle?.length ?? 0],
-    ],
-    links: [
-      { label: "My Garage", to: "/owner/vehicles" },
-      { label: "Service Log", to: "/owner/logs" },
-    ],
-  },
   garage: {
     load: getGarageStats,
     stats: (d) => [
@@ -71,6 +56,13 @@ function Row({ label, children }) {
 
 export default function DashboardPage() {
   const { user } = useAuth();
+  // Owners have their own dashboard with three tabs (My Garage, Service Log, Export & Print)
+  if (user.role === "owner") return <Navigate to="/owner/garage" replace />;
+  return <StaffDashboard user={user} />;
+}
+
+// Garage and admin dashboard: stats for their role + account details
+function StaffDashboard({ user }) {
   const config = ROLE_CONFIG[user.role];
   const [stats, setStats] = useState([]);
 

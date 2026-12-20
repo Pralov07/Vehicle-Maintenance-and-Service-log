@@ -4,7 +4,7 @@ import Alert from "../../components/ui/Alert";
 import Input from "../../components/ui/Input";
 import Select from "../../components/ui/Select";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
-import { deleteUser, getUsers, makeUserAdmin, setUserStatus } from "../../api/admin";
+import { deleteUser, getUsers, setUserStatus } from "../../api/admin";
 import { useAuth } from "../../hooks/useAuth";
 import { capitalize, formatDate } from "../../utils/format";
 
@@ -23,7 +23,7 @@ export default function UsersPage() {
   const [notice, setNotice] = useState("");
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
-  const [confirm, setConfirm] = useState(null); // { type: "delete" | "admin", user }
+  const [confirm, setConfirm] = useState(null); // user waiting for the delete confirmation
 
   // READ
   useEffect(() => {
@@ -45,18 +45,11 @@ export default function UsersPage() {
     }
   }
 
-  // UPDATE role / DELETE (after confirmation)
-  async function handleConfirm() {
-    const { type, user: target } = confirm;
-    if (type === "delete") {
-      await deleteUser(target.id);
-      setUsers(users.filter((x) => x.id !== target.id));
-      setNotice(`${target.name} was deleted`);
-    } else {
-      const data = await makeUserAdmin(target.id);
-      setUsers(users.map((x) => (x.id === target.id ? { ...x, ...data.user } : x)));
-      setNotice(`${target.name} is now an admin`);
-    }
+  // DELETE (after confirmation)
+  async function handleDelete() {
+    await deleteUser(confirm.id);
+    setUsers(users.filter((x) => x.id !== confirm.id));
+    setNotice(`${confirm.name} was deleted`);
     setConfirm(null);
   }
 
@@ -72,7 +65,7 @@ export default function UsersPage() {
     <Page
       eyebrow="Admin"
       title="Users"
-      subtitle={`${users.length} accounts${pending ? ` · ${pending} awaiting approval` : ""}`}
+      subtitle={`${users.length} accounts${pending ? ` · ${pending} waiting` : ""}`}
     >
       <div className="flex flex-col gap-4">
         <Alert>{error}</Alert>
@@ -126,8 +119,7 @@ export default function UsersPage() {
                             {u.status === "pending" && <button className="mr-3 font-bold text-green-700 hover:underline" onClick={() => changeStatus(u, "active")}>Approve</button>}
                             {u.status === "active" && <button className="mr-3 font-bold text-amber-700 hover:underline" onClick={() => changeStatus(u, "suspended")}>Suspend</button>}
                             {u.status === "suspended" && <button className="mr-3 font-bold text-green-700 hover:underline" onClick={() => changeStatus(u, "active")}>Activate</button>}
-                            {u.role !== "admin" && <button className="mr-3 font-bold text-ink hover:underline" onClick={() => setConfirm({ type: "admin", user: u })}>Make admin</button>}
-                            <button className="font-bold text-red-700 hover:underline" onClick={() => setConfirm({ type: "delete", user: u })}>Delete</button>
+                            <button className="font-bold text-red-700 hover:underline" onClick={() => setConfirm(u)}>Delete</button>
                           </>
                         )}
                       </td>
@@ -142,15 +134,11 @@ export default function UsersPage() {
 
       {confirm && (
         <ConfirmDialog
-          title={confirm.type === "delete" ? "Delete user?" : "Make admin?"}
-          message={
-            confirm.type === "delete"
-              ? `${confirm.user.name} and all of their data will be permanently deleted.`
-              : `${confirm.user.name} will get full admin access.`
-          }
-          confirmLabel={confirm.type === "delete" ? "Delete" : "Make admin"}
-          danger={confirm.type === "delete"}
-          onConfirm={handleConfirm}
+          title="Delete user?"
+          message={`${confirm.name} and all of their data will be permanently deleted.`}
+          confirmLabel="Delete"
+          danger
+          onConfirm={handleDelete}
           onCancel={() => setConfirm(null)}
         />
       )}

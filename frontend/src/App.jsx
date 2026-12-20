@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import Layout from "./components/layout/Layout";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import GuestRoute from "./routes/GuestRoute";
@@ -11,8 +11,10 @@ import TermsPage from "./pages/TermsPage";
 import DashboardPage from "./pages/DashboardPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
-import VehiclesPage from "./pages/owner/VehiclesPage";
+import OwnerLayout from "./pages/owner/OwnerLayout";
+import MyGaragePage from "./pages/owner/MyGaragePage";
 import ServiceLogsPage from "./pages/owner/ServiceLogsPage";
+import ExportPage from "./pages/owner/ExportPage";
 import JobsPage from "./pages/garage/JobsPage";
 import UsersPage from "./pages/admin/UsersPage";
 import CategoriesPage from "./pages/admin/CategoriesPage";
@@ -37,8 +39,12 @@ export default function App() {
 
           {/* RBAC: each group is limited to one role */}
           <Route element={<RoleRoute roles={["owner"]} />}>
-            <Route path="owner/vehicles" element={<VehiclesPage />} />
-            <Route path="owner/logs" element={<ServiceLogsPage />} />
+            <Route element={<OwnerLayout />}>
+              <Route path="owner/garage" element={<MyGaragePage />} />
+              <Route path="owner/logs" element={<ServiceLogsPage />} />
+              <Route path="owner/export" element={<ExportPage />} />
+            </Route>
+            <Route path="owner/vehicles" element={<Navigate to="/owner/garage" replace />} />
           </Route>
           <Route element={<RoleRoute roles={["garage"]} />}>
             <Route path="garage/jobs" element={<JobsPage />} />
