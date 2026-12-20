@@ -1,7 +1,7 @@
 import { Router } from "express";
 import {
   getStats,
-  getUsers, changeUserStatus, makeAdmin, removeUser,
+  getUsers, changeUserStatus, removeUser,
   listCategories, addCategory, editCategory, removeCategory,
   listExports, removeExport, removeOldExports,
 } from "../controllers/adminController.js";
@@ -17,7 +17,7 @@ router.get("/stats", getStats);
 // Users
 router.get("/users", getUsers);
 router.patch("/users/:id/status", changeUserStatus);
-router.patch("/users/:id/make-admin", makeAdmin);
+// (No "make admin" route: there is one fixed admin login, see seedData.js)
 router.delete("/users/:id", removeUser);
 
 // Service categories
