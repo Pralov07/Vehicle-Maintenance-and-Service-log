@@ -64,12 +64,13 @@ export function validateRegister(body) {
     return "Password must contain at least one letter and one number";
   }
   if (password !== confirmPassword) return "Passwords do not match";
-  if (!ROLES.includes(role)) return "Account type must be owner, garage or admin";
+  // Only owners can sign up. The garage and admin logins are fixed (see seedData.js).
+  if (role !== undefined && role !== "owner") return "Only owner accounts can be registered";
   return null;
 }
 
 export function validateLogin(body) {
-  const { email, password, role } = body ?? {};
+  const { email, password } = body ?? {};
   if (
     typeof email !== "string" ||
     typeof password !== "string" ||
@@ -78,7 +79,6 @@ export function validateLogin(body) {
   ) {
     return "Email and password are required";
   }
-  if (!ROLES.includes(role)) return "Select an account type (owner, garage or admin)";
   return null;
 }
 

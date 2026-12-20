@@ -10,7 +10,7 @@ import {
 import { createUser, findByEmail } from "../models/userModel.js";
 
 // POST /api/auth/register
-// body: { name, email, password, confirmPassword, role, shopName?, adminCode? }
+// body: { name, email, password, confirmPassword }   (always creates an owner account)
 export async function register(req, res) {
   const error = validateRegister(req.body);
   if (error) {
@@ -19,42 +19,25 @@ export async function register(req, res) {
 
   const name = req.body.name.trim();
   const email = req.body.email.trim().toLowerCase();
-  const role = req.body.role;
-
-  // Anyone can pick the "Admin" tab, so admin accounts need a secret code
-  // that only the project owner knows (ADMIN_SIGNUP_CODE in .env).
-  if (role === "admin") {
-    const expected = process.env.ADMIN_SIGNUP_CODE;
-    if (!expected || req.body.adminCode !== expected) {
-      throw new AppError("Invalid admin signup code", 403);
-    }
-  }
+  // Sign-up always creates an owner. Garage and admin use fixed logins (see seedData.js).
+  const role = "owner";
 
   const existing = await findByEmail(email);
   if (existing) {
     throw new AppError("Email already registered", 409);
   }
 
-  // Garages start as 'pending' and must be approved by an admin (Figure 12).
-  // Owners and admins are active immediately.
-  const status = role === "garage" ? "pending" : "active";
-  const shopName =
-    role === "garage"
-      ? (typeof req.body.shopName === "string" && req.body.shopName.trim()) || name
-      : null;
-
+  // Owners and garages can sign in straight away (no admin approval needed).
+  // Admin accounts cannot be registered: the admin login is fixed (see seedData.js).
+  const status = "active";
   const passwordHash = await bcrypt.hash(req.body.password, 10);
-  const user = await createUser(name, email, passwordHash, role, status, shopName);
+  const user = await createUser(name, email, passwordHash, role, status, null);
 
-  const message =
-    status === "pending"
-      ? "Registered. An admin must approve your garage before you can sign in."
-      : "Registered successfully";
-  res.status(201).json({ message, user });
+  res.status(201).json({ message: "Registered successfully", user });
 }
 
 // POST /api/auth/login
-// body: { email, password, role }   (role = the tab the user clicked)
+// body: { email, password }
 export async function login(req, res) {
   const error = validateLogin(req.body);
   if (error) {
@@ -73,10 +56,8 @@ export async function login(req, res) {
     throw new AppError("Invalid email or password", 401);
   }
 
-  // Password is correct, so it is safe to give specific feedback now
-  if (user.role !== req.body.role) {
-    throw new AppError(`This is not ${req.body.role === "admin" ? "an" : "a"} ${req.body.role} account`, 403);
-  }
+  // Password is correct, so it is safe to give specific feedback now.
+  // The role is not chosen on the login page: it comes from the account itself.
   if (user.status === "pending") {
     throw new AppError("Your garage account is awaiting admin approval", 403);
   }
