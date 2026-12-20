@@ -2,13 +2,7 @@ import { Link } from "react-router-dom";
 import Container from "../layout/Container";
 import Button from "../ui/Button";
 import Odometer from "../ui/Odometer";
-import ShowcaseCard from "../ui/ShowcaseCard";
-
-const rows = [
-  { title: "Front pads replaced", sub: "Invoice HAW-1107 · 62,500 km", pill: "Verified garage" },
-  { title: "Mobil 1 5W-30 + filter", sub: "Invoice HAW-1042 · 60,100 km", pill: "Verified garage" },
-  { title: "Windshield fluid top-up", sub: "Your own entry · 63,800 km", value: "Rs. 250" },
-];
+import mechanicCar from "../../assets/mechanic-car.webp";
 
 export default function Hero() {
   return (
@@ -38,14 +32,13 @@ export default function Hero() {
           </p>
         </div>
 
-        <ShowcaseCard
-          title="2018 Toyota Corolla"
-          badge="BA 21 PA 4567"
-          steps={["Checked-in", "In Progress", "Ready for Pickup"]}
-          rows={rows}
-          summaryLabel="Total spent on this vehicle"
-          summaryValue="Rs. 13,350"
-        />
+        <div className="w-full rounded-3xl bg-white p-6 shadow-2xl sm:p-10">
+          <img
+            src={mechanicCar}
+            alt="A mechanic fitting a wheel on a blue car"
+            className="mx-auto h-auto w-full max-w-md object-contain"
+          />
+        </div>
       </Container>
     </section>
   );

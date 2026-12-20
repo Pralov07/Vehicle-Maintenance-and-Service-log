@@ -3,9 +3,9 @@ import Container from "../layout/Container";
 import Button from "../ui/Button";
 
 const steps = [
-  { title: "Create an account", text: "Sign up as an owner or a garage and accept the terms." },
+  { title: "Create an account", text: "Sign up as a vehicle owner and accept the terms." },
   { title: "Add your vehicle", text: "Register the vehicle and its current odometer reading." },
-  { title: "Log every service", text: "Garages verify their work, owners add their own entries." },
+  { title: "Log every service", text: "Your garage verifies its work and you can add your own entries." },
 ];
 
 export default function HowItWorks() {

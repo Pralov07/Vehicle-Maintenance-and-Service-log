@@ -31,11 +31,8 @@ const PUBLIC_LINKS = [
 
 // Menu per role (logged in). Users only ever see links they are allowed to open.
 const ROLE_LINKS = {
-  owner: [
-    { label: "Dashboard", to: "/dashboard" },
-    { label: "My Garage", to: "/owner/vehicles" },
-    { label: "Service Log", to: "/owner/logs" },
-  ],
+  // Owners use the tabs inside the dashboard (My Garage / Service Log / Export & Print)
+  owner: [],
   garage: [
     { label: "Dashboard", to: "/dashboard" },
     { label: "Job Board", to: "/garage/jobs" },
@@ -65,7 +62,7 @@ export default function Navbar() {
     `text-sm font-medium transition-colors hover:text-white ${isActive ? "text-gold" : "text-slate-300"}`;
 
   return (
-    <header className="sticky top-0 z-40 bg-ink/95 backdrop-blur">
+    <header className="sticky top-0 z-40 bg-ink/95 backdrop-blur print:hidden">
       <Container className="flex h-20 items-center justify-between">
         <Logo onClick={close} />
 
@@ -80,12 +77,12 @@ export default function Navbar() {
         <div className="hidden items-center gap-3 md:flex">
           {user ? (
             <>
-              <span className="text-right text-xs leading-tight text-slate-300">
-                <span className="block text-sm font-bold text-white">{user.name.split(" ")[0]}</span>
-                <span className="capitalize">{user.role}</span>
+              <span className="text-sm text-slate-200">{user.name}</span>
+              <span className="rounded-full bg-gold px-3 py-0.5 text-xs font-bold capitalize text-ink-deep">
+                {user.role}
               </span>
               <Button variant="ghost" onClick={handleLogout} className="min-h-10 px-5 text-sm">
-                Log out
+                Sign out
               </Button>
             </>
           ) : (
@@ -129,7 +126,7 @@ export default function Navbar() {
             <div className="mt-2 grid grid-cols-2 gap-3">
               {user ? (
                 <Button variant="ghost" onClick={handleLogout} className="col-span-2">
-                  Log out ({user.name.split(" ")[0]})
+                  Sign out ({user.name.split(" ")[0]})
                 </Button>
               ) : (
                 <>
