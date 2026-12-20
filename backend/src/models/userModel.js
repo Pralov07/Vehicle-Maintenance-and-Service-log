@@ -82,3 +82,27 @@ export async function deleteUser(id) {
   const result = await pool.query("DELETE FROM users WHERE id = $1", [id]);
   return result.rowCount > 0;
 }
+
+// Creates a fixed account (the admin or the garage), or resets it to the configured
+// name / password / shop if it already exists, so the logins always match the .env file.
+// Returns the user id.
+export async function upsertFixedUser({ name, email, passwordHash, role, shopName = null }) {
+  const result = await pool.query(
+    `INSERT INTO users (name, email, password_hash, role, status, shop_name)
+     VALUES ($1, $2, $3, $4, 'active', $5)
+     ON CONFLICT (email) DO UPDATE
+       SET name = EXCLUDED.name, password_hash = EXCLUDED.password_hash,
+           role = EXCLUDED.role, status = 'active', shop_name = EXCLUDED.shop_name
+     RETURNING id`,
+    [name, email, passwordHash, role, shopName],
+  );
+  return result.rows[0].id;
+}
+
+// Garages no longer need approval, so release any that were waiting.
+export async function activatePendingGarages() {
+  const result = await pool.query(
+    "UPDATE users SET status = 'active' WHERE role = 'garage' AND status = 'pending'",
+  );
+  return result.rowCount;
+}
