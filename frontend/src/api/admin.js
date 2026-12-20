@@ -6,7 +6,6 @@ export const getPlatformStats = () => api("/admin/stats");
 export const getUsers = () => api("/admin/users");
 export const setUserStatus = (id, status) =>
   api(`/admin/users/${id}/status`, { method: "PATCH", body: { status } });
-export const makeUserAdmin = (id) => api(`/admin/users/${id}/make-admin`, { method: "PATCH" });
 export const deleteUser = (id) => api(`/admin/users/${id}`, { method: "DELETE" });
 
 // Service categories

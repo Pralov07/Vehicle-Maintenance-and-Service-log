@@ -1,6 +1,6 @@
 // One place that talks to the backend. The JWT lives in an httpOnly cookie,
 // so every request must be sent with credentials: "include".
-const BASE = import.meta.env.VITE_API_URL ?? "/api";
+export const BASE = import.meta.env.VITE_API_URL ?? "/api";
 
 export async function api(path, { method = "GET", body } = {}) {
   let response;
