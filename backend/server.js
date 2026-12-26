@@ -13,6 +13,11 @@ import ownerRoutes from "./src/routes/ownerRoutes.js";
 import garageRoutes from "./src/routes/garageRoutes.js";
 import adminRoutes from "./src/routes/adminRoutes.js";
 
+import infoRoutes from "./src/routes/infoRoutes.js";
+import profileRoutes from "./src/routes/profileRoutes.js";
+import documentRoutes from "./src/routes/documentRoutes.js";
+import noticeRoutes from "./src/routes/noticeRoutes.js";
+
 const app = express();
 const PORT = process.env.PORT || 8000;
 
@@ -26,24 +31,11 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(logger);
 
-app.get("/", (req, res) => {
-  res.send("AutoLog backend says hello");
-});
-
-app.get("/api/health", (req, res) => {
-  res.json({
-    status: "ok",
-    message: "Server is healthy",
-  });
-});
-
-app.get("/api/about", (req, res) => {
-  res.json({
-    project: "AutoLog: Vehicle Maintenance and Service Log",
-    version: "v1.0.0",
-  });
-});
-
+app.use("/api/uploads/avatars", express.static("uploads/avatars"));
+app.use("/", infoRoutes);
+app.use("/api/profile", profileRoutes);
+app.use("/api/documents", documentRoutes);
+app.use("/api/notices", noticeRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/owner", ownerRoutes);
 app.use("/api/garage", garageRoutes);
