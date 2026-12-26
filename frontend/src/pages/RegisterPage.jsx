@@ -47,6 +47,8 @@ export default function RegisterPage() {
     email: "",
     password: "",
     confirm: "",
+    role: "owner",
+    shopName: "",
   });
   const [accepted, setAccepted] = useState(false);
   const [errors, setErrors] = useState({});
@@ -61,6 +63,7 @@ export default function RegisterPage() {
   const handleSubmit = async (ev) => {
     ev.preventDefault();
     const e = validateRegister({ ...form, accepted });
+    if (form.role === "garage" && !form.shopName.trim()) e.shopName = "Enter your garage name";
     setErrors(e);
     setServerError("");
     if (Object.keys(e).length) return;
@@ -72,6 +75,8 @@ export default function RegisterPage() {
         email: form.email.trim(),
         password: form.password,
         confirmPassword: form.confirm,
+        role: form.role,
+        shopName: form.shopName.trim(),
       });
       // Send the user to the sign-in page with a success message.
       navigate("/login", { state: { message: data.message } });
@@ -84,7 +89,7 @@ export default function RegisterPage() {
   return (
     <AuthCard
       title="Create your account"
-      subtitle="Sign up as a vehicle owner. Garages and admins use the logins they were given."
+      subtitle="Sign up as a vehicle owner or as a garage."
       footer={
         <>
           Already registered?{" "}
@@ -96,6 +101,20 @@ export default function RegisterPage() {
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
         <Alert>{serverError}</Alert>
+        <fieldset>
+          <legend className="mb-1.5 text-sm font-bold text-ink-deep">Account type</legend>
+          <div className="grid grid-cols-2 gap-3">
+            {[["owner", "Vehicle owner"], ["garage", "Garage"]].map(([value, label]) => (
+              <label key={value} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white p-3 has-[:checked]:border-gold">
+                <input type="radio" name="role" value={value} checked={form.role === value} onChange={handleChange} className="accent-ink" />
+                {label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        {form.role === "garage" && (
+          <Input id="shopName" name="shopName" label="Garage name" maxLength={120} value={form.shopName} onChange={handleChange} error={errors.shopName} />
+        )}
         <Input
           id="name"
           name="name"
