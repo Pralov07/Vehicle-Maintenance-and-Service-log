@@ -19,6 +19,10 @@ export function errorHandler(err, req, res, next) {
     return res.status(400).json({ message: "Invalid or missing data in request" });
   }
 
+  if (err.name === "MulterError") {
+    return res.status(400).json({ message: err.message });
+  }
+
   const status = err.status || 500;
   // Only log real server faults, not user mistakes
   if (status >= 500) {
