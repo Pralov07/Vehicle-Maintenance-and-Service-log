@@ -15,9 +15,15 @@ import OwnerLayout from "./pages/owner/OwnerLayout";
 import MyGaragePage from "./pages/owner/MyGaragePage";
 import ServiceLogsPage from "./pages/owner/ServiceLogsPage";
 import ExportPage from "./pages/owner/ExportPage";
-import JobsPage from "./pages/garage/JobsPage";
+import WorkshopPage from "./pages/garage/WorkshopPage";
+import BillingPage from "./pages/garage/BillingPage";
 import UsersPage from "./pages/admin/UsersPage";
 import CategoriesPage from "./pages/admin/CategoriesPage";
+
+import AboutPage from "./pages/AboutPage";
+import ProfilePage from "./pages/ProfilePage";
+import NoticesPage from "./pages/NoticesPage";
+import DocumentsPage from "./pages/owner/DocumentsPage";
 
 export default function App() {
   return (
@@ -25,6 +31,7 @@ export default function App() {
       <Route element={<Layout />}>
         {/* Public */}
         <Route index element={<LandingPage />} />
+        <Route path="about" element={<AboutPage />} />
         <Route path="terms" element={<TermsPage />} />
 
         {/* Guests only (logged-in users are sent to the dashboard) */}
@@ -36,6 +43,8 @@ export default function App() {
         {/* Any logged-in user */}
         <Route element={<ProtectedRoute />}>
           <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="profile" element={<ProfilePage />} />
+          <Route path="notices" element={<NoticesPage />} />
 
           {/* RBAC: each group is limited to one role */}
           <Route element={<RoleRoute roles={["owner"]} />}>
@@ -44,10 +53,13 @@ export default function App() {
               <Route path="owner/logs" element={<ServiceLogsPage />} />
               <Route path="owner/export" element={<ExportPage />} />
             </Route>
+            <Route path="owner/documents" element={<DocumentsPage />} />
             <Route path="owner/vehicles" element={<Navigate to="/owner/garage" replace />} />
           </Route>
           <Route element={<RoleRoute roles={["garage"]} />}>
-            <Route path="garage/jobs" element={<JobsPage />} />
+            <Route path="garage/workshop" element={<WorkshopPage />} />
+            <Route path="garage/billing" element={<BillingPage />} />
+            <Route path="garage/jobs" element={<Navigate to="/garage/workshop" replace />} />
           </Route>
           <Route element={<RoleRoute roles={["admin"]} />}>
             <Route path="admin/users" element={<UsersPage />} />

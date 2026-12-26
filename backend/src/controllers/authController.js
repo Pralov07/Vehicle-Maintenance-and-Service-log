@@ -10,7 +10,7 @@ import {
 import { createUser, findByEmail } from "../models/userModel.js";
 
 // POST /api/auth/register
-// body: { name, email, password, confirmPassword }   (always creates an owner account)
+// body: { name, email, password, confirmPassword }   role is "owner" or "garage"
 export async function register(req, res) {
   const error = validateRegister(req.body);
   if (error) {
@@ -19,8 +19,12 @@ export async function register(req, res) {
 
   const name = req.body.name.trim();
   const email = req.body.email.trim().toLowerCase();
-  // Sign-up always creates an owner. Garage and admin use fixed logins (see seedData.js).
-  const role = "owner";
+  // Only these two can be chosen; anything else becomes an owner, so nobody can sign up as admin
+  const role = req.body.role === "garage" ? "garage" : "owner";
+  const shopName = role === "garage" ? String(req.body.shopName ?? "").trim() : null;
+  if (role === "garage" && (!shopName || shopName.length > 120)) {
+    throw new AppError("Garage name is required (up to 120 characters)", 400);
+  }
 
   const existing = await findByEmail(email);
   if (existing) {
@@ -31,7 +35,7 @@ export async function register(req, res) {
   // Admin accounts cannot be registered: the admin login is fixed (see seedData.js).
   const status = "active";
   const passwordHash = await bcrypt.hash(req.body.password, 10);
-  const user = await createUser(name, email, passwordHash, role, status, null);
+  const user = await createUser(name, email, passwordHash, role, status, shopName);
 
   res.status(201).json({ message: "Registered successfully", user });
 }
@@ -77,6 +81,8 @@ export async function login(req, res) {
       role: user.role,
       status: user.status,
       shop_name: user.shop_name,
+      avatar_url: user.avatar_url,
+      phone: user.phone,
     },
   });
 }

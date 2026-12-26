@@ -58,6 +58,7 @@ export default function DashboardPage() {
   const { user } = useAuth();
   // Owners have their own dashboard with three tabs (My Garage, Service Log, Export & Print)
   if (user.role === "owner") return <Navigate to="/owner/garage" replace />;
+  if (user.role === "garage") return <Navigate to="/garage/workshop" replace />;
   return <StaffDashboard user={user} />;
 }
 

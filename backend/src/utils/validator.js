@@ -64,8 +64,8 @@ export function validateRegister(body) {
     return "Password must contain at least one letter and one number";
   }
   if (password !== confirmPassword) return "Passwords do not match";
-  // Only owners can sign up. The garage and admin logins are fixed (see seedData.js).
-  if (role !== undefined && role !== "owner") return "Only owner accounts can be registered";
+  // Owners and garages can sign up. The admin login is fixed (see seedData.js).
+  if (role !== undefined && role !== "owner" && role !== "garage") return "Choose owner or garage";
   return null;
 }
 
