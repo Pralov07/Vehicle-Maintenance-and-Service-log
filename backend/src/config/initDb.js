@@ -1,3 +1,4 @@
+import { createExtraTables } from "../models/extraModel.js";
 import bcrypt from "bcryptjs";
 import { ensureDatabase, testConnection } from "./db.js";
 import {
@@ -43,6 +44,8 @@ export async function initDb() {
   await createJobsTable(); // needs vehicles, users
   await createEstimatesTable(); // needs vehicles, users
   await createExportRecordsTable(); // needs users
+
+  await createExtraTables();
 
   await seedDefaults();
 }
