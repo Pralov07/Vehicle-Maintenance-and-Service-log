@@ -8,6 +8,8 @@ import {
 } from "../controllers/garageController.js";
 import { protect, authorize } from "../middleware/auth.js";
 
+import { listMechanics, addMechanic, removeMechanic } from "../controllers/mechanicController.js";
+
 const router = Router();
 
 // EVERY route in this file: logged in AND a garage.
@@ -38,5 +40,10 @@ router.delete("/estimates/:id", removeEstimate);
 router.get("/receipts", listReceipts);
 router.get("/receipts/export", downloadReceiptsCsv);
 router.get("/receipts/:id/download", downloadReceipt);
+
+// Workshop staff
+router.get("/mechanics", listMechanics);
+router.post("/mechanics", addMechanic);
+router.delete("/mechanics/:id", removeMechanic);
 
 export default router;
