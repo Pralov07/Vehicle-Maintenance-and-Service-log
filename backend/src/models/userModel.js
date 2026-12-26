@@ -19,10 +19,16 @@ export async function createUsersTable() {
       created_at TIMESTAMP NOT NULL DEFAULT NOW()
     )
   `);
+  await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT");
+  await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(20)");
+}
+
+export async function setAvatar(id, url) {
+  await pool.query("UPDATE users SET avatar_url = $2 WHERE id = $1", [id, url]);
 }
 
 // Columns that are safe to send to the browser (never password_hash)
-const PUBLIC_COLUMNS = "id, name, email, role, status, shop_name, created_at";
+const PUBLIC_COLUMNS = "id, name, email, role, status, shop_name, created_at, avatar_url, phone";
 
 // Includes password_hash: ONLY used by login
 export async function findByEmail(email) {
@@ -105,4 +111,12 @@ export async function activatePendingGarages() {
     "UPDATE users SET status = 'active' WHERE role = 'garage' AND status = 'pending'",
   );
   return result.rowCount;
+}
+
+export async function updateProfile(id, { name, email, phone }) {
+  const result = await pool.query(
+    `UPDATE users SET name = $2, email = $3, phone = $4 WHERE id = $1 RETURNING ${PUBLIC_COLUMNS}`,
+    [id, name, email, phone],
+  );
+  return result.rows[0];
 }
